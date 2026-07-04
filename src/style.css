@@ -1,0 +1,393 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0f0f14;
+  color: #e8e8ef;
+  font-family: system-ui, sans-serif;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+.game-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.game-world {
+  position: relative;
+  overflow: hidden;
+  background: #1a1a24;
+  border: 2px solid #2e2e3e;
+}
+
+.player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: #6ee7b7;
+  will-change: transform;
+  z-index: 2;
+}
+
+.player--invincible {
+  animation: player-blink 0.35s ease-in-out infinite alternate;
+  box-shadow: 0 0 14px rgb(110 231 183 / 75%);
+}
+
+@keyframes player-blink {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+.collectible {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 12px rgb(251 191 36 / 45%);
+  will-change: transform;
+  z-index: 1;
+}
+
+.hazard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 14px rgb(239 68 68 / 50%);
+  will-change: transform;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.enemy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 14px rgb(239 68 68 / 50%);
+  will-change: transform;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.enemy--patrol {
+  background: #a855f7;
+  box-shadow: 0 0 14px rgb(168 85 247 / 45%);
+}
+
+.enemy--alert {
+  background: #9333ea;
+  box-shadow: 0 0 18px rgb(147 51 234 / 70%);
+}
+
+.enemy--damaged,
+.hazard--damaged {
+  filter: brightness(0.9);
+}
+
+.enemy__vision-cone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center center;
+  border-radius: 50%;
+  /* 90deg = вправо, как в игровой логике (atan2) и у индикатора */
+  background: conic-gradient(
+    from calc(90deg - 0.5 * var(--vision-angle)) at 50% 50%,
+    rgb(168 85 247 / 18%) 0deg,
+    rgb(168 85 247 / 18%) var(--vision-angle),
+    transparent var(--vision-angle)
+  );
+  pointer-events: none;
+}
+
+.enemy--alert .enemy__vision-cone {
+  background: conic-gradient(
+    from calc(90deg - 0.5 * var(--vision-angle)) at 50% 50%,
+    rgb(248 113 113 / 22%) 0deg,
+    rgb(248 113 113 / 22%) var(--vision-angle),
+    transparent var(--vision-angle)
+  );
+}
+
+.enemy__facing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 3px;
+  margin-top: -1.5px;
+  margin-left: 0;
+  transform-origin: 0 50%;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 85%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.enemy__vision {
+  display: none;
+}
+
+.enemy__hp,
+.hazard__hp {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: left center;
+  margin-top: -4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fde68a, #f59e0b);
+  box-shadow: 0 0 8px rgb(245 158 11 / 60%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: #67e8f9;
+  box-shadow: 0 0 10px rgb(103 232 249 / 70%);
+  will-change: transform;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  z-index: 3;
+}
+
+.hud__top {
+  display: flex;
+  gap: 8px;
+}
+
+.hud__panel {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: rgb(15 15 20 / 75%);
+  border: 1px solid #2e2e3e;
+  border-radius: 6px;
+  backdrop-filter: blur(4px);
+}
+
+.hud__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8888a0;
+}
+
+.hud__value {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #6ee7b7;
+}
+
+.hud__hint {
+  align-self: center;
+  font-size: 13px;
+  color: #8888a0;
+}
+
+.hud__panel--timer .hud__value--urgent {
+  color: #f87171;
+}
+
+.hud__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(15 15 20 / 55%);
+  pointer-events: auto;
+}
+
+.hud__message {
+  padding: 20px 28px;
+  text-align: center;
+  background: #1a1a24;
+  border: 1px solid #2e2e3e;
+  border-radius: 10px;
+  min-width: 280px;
+}
+
+.hud__message h2 {
+  margin-bottom: 6px;
+  font-size: 22px;
+  color: #6ee7b7;
+}
+
+.hud__message--fail h2 {
+  color: #f87171;
+}
+
+.hud__message p {
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #8888a0;
+}
+
+.hud__difficulty {
+  margin-bottom: 14px;
+}
+
+.hud__difficulty-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8888a0;
+}
+
+.hud__difficulty-toggle {
+  display: flex;
+  gap: 6px;
+}
+
+.hud__difficulty-toggle button {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #2e2e3e;
+  border-radius: 6px;
+  background: #252532;
+  color: #8888a0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.hud__difficulty-toggle button:hover {
+  background: #2e2e3e;
+  color: #e8e8ef;
+}
+
+.hud__difficulty-toggle button.is-active {
+  border-color: #6ee7b7;
+  color: #6ee7b7;
+  background: rgb(110 231 183 / 10%);
+}
+
+.hud__difficulty-toggle--three {
+  flex-wrap: wrap;
+}
+
+.hud__difficulty-toggle button.is-active--hard {
+  border-color: #f87171;
+  color: #f87171;
+  background: rgb(248 113 113 / 10%);
+}
+
+.hud__difficulty-toggle button.is-active--guard {
+  border-color: #67e8f9;
+  color: #67e8f9;
+  background: rgb(103 232 249 / 10%);
+}
+
+.hud__panel--attack .hud__value {
+  color: #67e8f9;
+}
+
+.hud__panel--shield .hud__value {
+  color: #6ee7b7;
+}
+
+.hud__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud__actions button {
+  padding: 10px 14px;
+  border: 1px solid #2e2e3e;
+  border-radius: 6px;
+  background: #252532;
+  color: #e8e8ef;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.hud__actions button:hover {
+  background: #2e2e3e;
+  border-color: #44445a;
+}
+
+.hud__btn--speed {
+  color: #fbbf24;
+}
+
+.hud__btn--double {
+  color: #93c5fd;
+}
+
+.hud__btn--triple {
+  color: #c4b5fd;
+}
+
+.hud__btn--mixed {
+  color: #fb923c;
+}
+
+.hud__btn--guard-hp {
+  color: #fca5a5;
+}
+
+.hud__btn--patrol {
+  color: #c4b5fd;
+}
